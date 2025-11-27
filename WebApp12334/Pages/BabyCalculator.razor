@@ -1,0 +1,392 @@
+@page "/baby-calculator"
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+
+<PageTitle>Baby Cawcuwatow</PageTitle>
+
+<div class="BABY-CONTAINER">
+    <div class="GLITTER-OVERLAY"></div>
+    
+    <div class="MARQUEE-CONTAINER">
+        <div class="MARQUEE-CONTENT">
+            🍦 🍧 🍨 🍦 🍧 🍨 🍦 🍧 🍨 🍦 🍧 🍨 🍦 🍧 🍨 🍦 🍧 🍨 🍦 🍧 🍨 🍦 🍧 🍨
+        </div>
+    </div>
+    
+    <h1 class="BABY-TITLE">Baby Cawcuwatow 😺</h1>
+
+    <div class="CALCULATOR-BOX">
+        <div class="DISPLAY">
+            <div class="PREVIOUS-OPERAND">@pWeViOuSoPeRaNd @oPeWaToR</div>
+            <div class="CURRENT-OPERAND">@cUwWeNtOpErAnD</div>
+        </div>
+        
+        <div class="BUTTONS-GRID">
+            <button class="BTN-BABY SPAN-TWO" @onclick="cWeAw">AC</button>
+            <button class="BTN-BABY" @onclick="dElEtE">DEL</button>
+            <button class="BTN-BABY OP" @onclick="@(() => cHoOsEoPeWaToR("÷"))">÷</button>
+            
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("1"))">1</button>
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("2"))">2</button>
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("3"))">3</button>
+            <button class="BTN-BABY OP" @onclick="@(() => cHoOsEoPeWaToR("*"))">*</button>
+            
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("4"))">4</button>
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("5"))">5</button>
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("6"))">6</button>
+            <button class="BTN-BABY OP" @onclick="@(() => cHoOsEoPeWaToR("+"))">+</button>
+            
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("7"))">7</button>
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("8"))">8</button>
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("9"))">9</button>
+            <button class="BTN-BABY OP" @onclick="@(() => cHoOsEoPeWaToR("-"))">-</button>
+            
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("."))">.</button>
+            <button class="BTN-BABY" @onclick="@(() => aDdNuMbEw("0"))">0</button>
+            <button class="BTN-BABY SPAN-TWO EQUALS" @onclick="cOmPuTe">=</button>
+        </div>
+    </div>
+
+    <audio id="meow-sound"></audio>
+</div>
+
+<style>
+    /* Cat Cursor */
+    .BABY-CONTAINER {
+        cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><text y="20" font-size="20">🐱</text></svg>'), auto;
+        background-color: #ffe6f2; /* Light Pink */
+        min-height: 80vh;
+        padding: 2rem;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+        font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+    }
+
+    .BABY-TITLE {
+        color: #ff66b2;
+        text-align: center;
+        margin-bottom: 2rem;
+        text-shadow: 2px 2px 0px #fff;
+        position: relative;
+        z-index: 2;
+    }
+
+    .CALCULATOR-BOX {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border: 4px solid #ff99cc;
+        border-radius: 20px;
+        padding: 20px;
+        max-width: 400px;
+        margin: 0 auto;
+        box-shadow: 0 10px 25px rgba(255, 105, 180, 0.3);
+        position: relative;
+        z-index: 2;
+    }
+
+    .DISPLAY {
+        background-color: #fff0f5;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+        text-align: right;
+        border: 2px solid #ffb6c1;
+    }
+
+    .PREVIOUS-OPERAND {
+        color: #ff69b4;
+        font-size: 1.2rem;
+        min-height: 1.5rem;
+    }
+
+    .CURRENT-OPERAND {
+        color: #d10069;
+        font-size: 2.5rem;
+        font-weight: bold;
+        word-wrap: break-word;
+    }
+
+    .BUTTONS-GRID {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+
+    .BTN-BABY {
+        background-color: transparent;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffcce6'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+        border: none;
+        padding: 25px 15px 35px 15px; /* Adjust padding to center text in heart */
+        font-size: 1.5rem;
+        color: #d10069;
+        cursor: inherit;
+        transition: transform 0.1s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 80px; /* Ensure enough height for the heart */
+    }
+
+    .BTN-BABY:active {
+        transform: scale(0.95);
+    }
+
+    .BTN-BABY:hover {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffb3d9'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+    }
+
+    .BTN-BABY.OP {
+        background-color: transparent;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff99cc'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+        color: white;
+        box-shadow: none;
+    }
+    
+    .BTN-BABY.OP:hover {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff80bf'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+    }
+
+    .BTN-BABY.SPAN-TWO {
+        grid-column: span 2;
+        background-size: 60% 100%; /* Make it look like a heart in the middle */
+    }
+
+    .BTN-BABY.EQUALS {
+        background-color: transparent;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff66b2'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+        color: white;
+        box-shadow: none;
+    }
+
+    .BTN-BABY.EQUALS:hover {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4da6'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+    }
+
+    /* Glitter Effect */
+    /* Glitter Effect */
+    .GLITTER-OVERLAY {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        background-image: 
+            radial-gradient(white, rgba(255,255,255,.8) 2px, transparent 4px),
+            radial-gradient(gold, rgba(255,215,0,.6) 1px, transparent 3px),
+            radial-gradient(hotpink, rgba(255,105,180,.6) 2px, transparent 4px),
+            radial-gradient(#00ffff, rgba(0,255,255,.6) 1px, transparent 3px);
+        background-size: 550px 550px, 350px 350px, 250px 250px, 150px 150px;
+        background-position: 0 0, 40px 60px, 130px 270px, 70px 100px;
+        animation: glitter 3s linear infinite;
+        z-index: 1;
+    }
+
+    @@keyframes glitter {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(-550px); }
+    }
+
+    /* Marquee */
+    .MARQUEE-CONTAINER {
+        width: 100%;
+        overflow: hidden;
+        background-color: rgba(255, 255, 255, 0.5);
+        padding: 10px 0;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .MARQUEE-CONTENT {
+        display: inline-block;
+        white-space: nowrap;
+        animation: marquee 10s linear infinite;
+        font-size: 2rem;
+    }
+
+    @@keyframes marquee {
+        0% { transform: translateX(100%); }
+        100% { transform: translateX(-100%); }
+    }
+</style>
+
+@code {
+    // Variables in "fuckthecase" style
+    private string cUwWeNtOpErAnD = "";
+    private string pWeViOuSoPeRaNd = "";
+    private string oPeWaToR = "";
+
+    private async Task pWaYsOuNd(string? specificFile = null)
+    {
+        string fileToPlay;
+        if (specificFile != null)
+        {
+            fileToPlay = specificFile;
+        }
+        else
+        {
+            // Random 1-8
+            var random = new Random();
+            int num = random.Next(1, 9); // 1 to 8
+            fileToPlay = $"meow/meow{num}.mp3";
+        }
+
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("eval", $"var audio = document.getElementById('meow-sound'); audio.src = '{fileToPlay}'; audio.currentTime = 0; audio.play();");
+        }
+        catch
+        {
+            // Ignore if sound fails
+        }
+    }
+
+    private async Task aDdNuMbEw(string nUmBeW)
+    {
+        if (int.TryParse(nUmBeW, out int digit))
+        {
+             if (digit >= 1 && digit <= 8) await pWaYsOuNd($"meow/meow{digit}.mp3");
+             else if (digit == 9) await pWaYsOuNd("meow/meow8.mp3");
+             else await pWaYsOuNd(); // 0 or others (random)
+        }
+        else 
+        {
+            await pWaYsOuNd(); // . (random)
+        }
+
+        if (nUmBeW == "." && cUwWeNtOpErAnD.Contains(".")) return;
+        cUwWeNtOpErAnD += nUmBeW;
+    }
+
+    private async Task cHoOsEoPeWaToR(string oP)
+    {
+        await pWaYsOuNd(); // Random
+        if (string.IsNullOrEmpty(cUwWeNtOpErAnD)) return;
+        
+        if (!string.IsNullOrEmpty(pWeViOuSoPeRaNd))
+        {
+            cOmPuTe();
+        }
+        
+        oPeWaToR = oP;
+        pWeViOuSoPeRaNd = cUwWeNtOpErAnD;
+        cUwWeNtOpErAnD = "";
+    }
+
+    private async Task cOmPuTe()
+    {
+        await pWaYsOuNd(); // Random
+        if (string.IsNullOrEmpty(cUwWeNtOpErAnD) || string.IsNullOrEmpty(pWeViOuSoPeRaNd)) return;
+
+        double pWeV = double.Parse(pWeViOuSoPeRaNd);
+        double cUwW = double.Parse(cUwWeNtOpErAnD);
+        double wEsUwT = 0;
+
+        switch (oPeWaToR)
+        {
+            case "+":
+                wEsUwT = pWeV + cUwW;
+                break;
+            case "-":
+                wEsUwT = pWeV - cUwW;
+                break;
+            case "*":
+                wEsUwT = pWeV * cUwW;
+                break;
+            case "÷":
+                if (cUwW == 0) 
+                {
+                    cUwWeNtOpErAnD = "Noooooo! 😿";
+                    return;
+                }
+                wEsUwT = pWeV / cUwW;
+                break;
+            default:
+                return;
+        }
+
+        cUwWeNtOpErAnD = wEsUwT.ToString();
+        oPeWaToR = "";
+        pWeViOuSoPeRaNd = "";
+    }
+
+    private async Task cWeAw()
+    {
+        await pWaYsOuNd(); // Random
+        cUwWeNtOpErAnD = "";
+        pWeViOuSoPeRaNd = "";
+        oPeWaToR = "";
+    }
+
+    private async Task dElEtE()
+    {
+        await pWaYsOuNd(); // Random
+        if (cUwWeNtOpErAnD.Length > 0)
+        {
+            cUwWeNtOpErAnD = cUwWeNtOpErAnD.Substring(0, cUwWeNtOpErAnD.Length - 1);
+        }
+    }
+
+    private DotNetObjectReference<BabyCalculator>? objRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            objRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("eval", @"
+                window.babyCalculatorDotNetHelper = arguments[0];
+                document.addEventListener('keydown', (e) => {
+                    if (window.babyCalculatorDotNetHelper) {
+                        window.babyCalculatorDotNetHelper.invokeMethodAsync('HandleKeyDown', e.key);
+                    }
+                });
+            ", objRef);
+        }
+    }
+
+    [JSInvokable]
+    public async Task HandleKeyDown(string key)
+    {
+        if (int.TryParse(key, out int digit))
+        {
+            await aDdNuMbEw(key);
+        }
+        else if (key == ".")
+        {
+            await aDdNuMbEw(".");
+        }
+        else if (key == "+" || key == "-" || key == "*" || key == "/")
+        {
+            if (key == "/") await cHoOsEoPeWaToR("÷");
+            else await cHoOsEoPeWaToR(key);
+        }
+        else if (key == "Enter" || key == "=")
+        {
+            await cOmPuTe();
+        }
+        else if (key == "Backspace" || key == "Delete")
+        {
+            await dElEtE();
+        }
+        else if (key == "Escape")
+        {
+            await cWeAw();
+        }
+        
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        objRef?.Dispose();
+        // Cleanup JS reference
+        JSRuntime.InvokeVoidAsync("eval", "window.babyCalculatorDotNetHelper = null;");
+    }
+}

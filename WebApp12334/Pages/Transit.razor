@@ -1,0 +1,213 @@
+@page "/transit"
+@using WebApp12334.Services
+@inject TransitApiService TransitService
+
+<PageTitle>Transit Dashboard</PageTitle>
+
+<div class="container fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title mb-0">Transit Dashboard</h1>
+        <div class="time-controls">
+            <button class="btn btn-outline-light me-2" @onclick="() => ChangeTime(-15)">-15m</button>
+            <button class="btn btn-primary me-2" @onclick="ResetTime">Now</button>
+            <button class="btn btn-outline-light" @onclick="() => ChangeTime(15)">+15m</button>
+        </div>
+    </div>
+
+    <div class="text-center mb-4">
+        <span class="badge bg-secondary fs-6">Showing departures for: @currentViewTime.ToString("HH:mm")</span>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card info-card transit-card wide mx-auto" style="max-width: 1200px;">
+            <div class="transit-grid">
+                <!-- Outbound Column -->
+                <div class="transit-column">
+                    <h3 class="direction-title">Outbound <small>(To Zwolle)</small></h3>
+
+                    <div class="transit-group">
+                        <h4>🚌 Bus 76 (To Amersfoort)</h4>
+                        <table class="table table-borderless transit-table small-text">
+                            <thead>
+                                <tr>
+                                    <th>Planned</th>
+                                    <th>Actual</th>
+                                    <th>Delay</th>
+                                    <th>Plat</th>
+                                    <th>Dest</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dep in bunschotenDepartures.Take(5))
+                                {
+                                    <tr>
+                                        <td class="time">@dep.Time</td>
+                                        <td class="time">@dep.ActualTime</td>
+                                        <td class="delay">@dep.DelayAmount</td>
+                                        <td class="platform">@dep.Platform</td>
+                                        <td>@dep.Destination</td>
+                                        <td><span class="status @(dep.IsDelayed ? "delayed" : "on-time")">@dep.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="transit-group mt-3">
+                        <h4>🚆 Train (To Zwolle)</h4>
+                        <table class="table table-borderless transit-table small-text">
+                            <thead>
+                                <tr>
+                                    <th>Planned</th>
+                                    <th>Actual</th>
+                                    <th>Delay</th>
+                                    <th>Plat</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dep in amersfoortDepartures.Take(5))
+                                {
+                                    <tr>
+                                        <td class="time">@dep.Time</td>
+                                        <td class="time">@dep.ActualTime</td>
+                                        <td class="delay">@dep.DelayAmount</td>
+                                        <td class="platform">@dep.Platform</td>
+                                        <td><span class="status @(dep.IsDelayed ? "delayed" : "on-time")">@dep.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Return Column -->
+                <div class="transit-column">
+                    <h3 class="direction-title">Return <small>(To Home)</small></h3>
+
+                    <div class="transit-group">
+                        <h4>🚆 Train (To Amersfoort)</h4>
+                        <table class="table table-borderless transit-table small-text">
+                            <thead>
+                                <tr>
+                                    <th>Planned</th>
+                                    <th>Actual</th>
+                                    <th>Delay</th>
+                                    <th>Plat</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dep in zwolleDepartures.Take(5))
+                                {
+                                    <tr>
+                                        <td class="time">@dep.Time</td>
+                                        <td class="time">@dep.ActualTime</td>
+                                        <td class="delay">@dep.DelayAmount</td>
+                                        <td class="platform">@dep.Platform</td>
+                                        <td><span class="status @(dep.IsDelayed ? "delayed" : "on-time")">@dep.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="transit-group mt-3">
+                        <h4>🚌 Bus 76 (To Bunschoten)</h4>
+                        <table class="table table-borderless transit-table small-text">
+                            <thead>
+                                <tr>
+                                    <th>Planned</th>
+                                    <th>Actual</th>
+                                    <th>Delay</th>
+                                    <th>Plat</th>
+                                    <th>Dest</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dep in amersfoortBusDepartures.Take(5))
+                                {
+                                    <tr>
+                                        <td class="time">@dep.Time</td>
+                                        <td class="time">@dep.ActualTime</td>
+                                        <td class="delay">@dep.DelayAmount</td>
+                                        <td class="platform">@dep.Platform</td>
+                                        <td>@dep.Destination</td>
+                                        <td><span class="status @(dep.IsDelayed ? "delayed" : "on-time")">@dep.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime currentViewTime = DateTime.Now;
+
+    private List<TransitDeparture> bunschotenDepartures = new();
+    private List<TransitDeparture> amersfoortDepartures = new();
+    private List<TransitDeparture> zwolleDepartures = new();
+    private List<TransitDeparture> amersfoortBusDepartures = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTransitData();
+    }
+
+    private async Task ChangeTime(int minutes)
+    {
+        currentViewTime = currentViewTime.AddMinutes(minutes);
+        await LoadTransitData();
+    }
+
+    private async Task ResetTime()
+    {
+        currentViewTime = DateTime.Now;
+        await LoadTransitData();
+    }
+
+    private async Task LoadTransitData()
+    {
+        // --- Outbound: Bunschoten -> Amersfoort -> Zwolle ---
+
+        // 1. Bus: Bunschoten -> Amersfoort
+        var bunschotenBuses = await TransitService.GetBusDepartures("1379bd899f70eebe99076ad9d70980d2", currentViewTime);
+        bunschotenDepartures = bunschotenBuses
+        .Where(b => b.Destination.Contains("Amersfoort") || b.Line == "76")
+        .ToList();
+        if (!bunschotenDepartures.Any()) bunschotenDepartures = bunschotenBuses;
+
+        // 2. Train: Amersfoort -> Zwolle
+        var amersfoortTrains = await TransitService.GetTrainDepartures("AMF", currentViewTime);
+        amersfoortDepartures = amersfoortTrains
+        .Where(t => t.Destination.Contains("Zwolle") || t.Via.Any(v => v.Contains("Zwolle")))
+        .ToList();
+        if (!amersfoortDepartures.Any()) amersfoortDepartures = amersfoortTrains;
+
+        // --- Return: Zwolle -> Amersfoort -> Bunschoten ---
+
+        // 3. Train: Zwolle -> Amersfoort
+        var zwolleTrains = await TransitService.GetTrainDepartures("ZL", currentViewTime);
+        zwolleDepartures = zwolleTrains
+        .Where(t => t.Destination.Contains("Amersfoort") || t.Via.Any(v => v.Contains("Amersfoort")))
+        .ToList();
+        if (!zwolleDepartures.Any()) zwolleDepartures = zwolleTrains;
+
+        // 4. Bus: Amersfoort -> Bunschoten
+        var amersfoortBuses = await TransitService.GetBusDepartures("AMERSFOORT_STOP_CODE", currentViewTime);
+        amersfoortBusDepartures = amersfoortBuses
+        .Where(b => b.Destination.Contains("Bunschoten") || b.Destination.Contains("Spakenburg") || b.Line == "76")
+        .ToList();
+        if (!amersfoortBusDepartures.Any()) amersfoortBusDepartures = amersfoortBuses;
+    }
+}

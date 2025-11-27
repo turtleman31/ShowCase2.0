@@ -1,0 +1,88 @@
+@page "/cat-pictures"
+@inject HttpClient Http
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+<PageTitle>Cat Pictures</PageTitle>
+
+<div class="container fade-in">
+    <h1 class="page-title">Cat Pictures</h1>
+    <p class="subtitle">A collection of our feline friends.</p>
+
+    <div class="gallery-grid">
+        @if (catImages == null)
+        {
+            <p>Loading cats...</p>
+        }
+        else
+        {
+            @foreach (var cat in catImages)
+            {
+                <div class="gallery-item">
+                    <img src="@cat.Url" alt="A cute cat" />
+                </div>
+            }
+        }
+    </div>
+
+    <div id="sentinel" style="height: 20px; width: 100%;"></div>
+</div>
+
+@code {
+    private List<CatImage>? catImages = new();
+    private DotNetObjectReference<CatPictures>? objRef;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCats();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            objRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("infiniteScroll.initialize", objRef, "sentinel");
+        }
+    }
+
+    [JSInvokable]
+    public async Task LoadMoreCats()
+    {
+        await LoadCats();
+        StateHasChanged();
+    }
+
+    private async Task LoadCats()
+    {
+        try
+        {
+            var newCats = await Http.GetFromJsonAsync<List<CatImage>>("https://api.thecatapi.com/v1/images/search?limit=4");
+            if (newCats != null)
+            {
+                catImages?.AddRange(newCats);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading cats: {ex.Message}");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (objRef != null)
+        {
+            objRef.Dispose();
+        }
+        await JSRuntime.InvokeVoidAsync("infiniteScroll.dispose");
+    }
+
+    public class CatImage
+    {
+        public string Id { get; set; }
+        public string Url { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+    }
+}

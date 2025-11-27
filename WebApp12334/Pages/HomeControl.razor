@@ -1,0 +1,78 @@
+@page "/home-control"
+@using WebApp12334.Services
+@inject GoogleHomeService HomeService
+
+<PageTitle>Home Control</PageTitle>
+
+<div class="container fade-in">
+    <h1 class="page-title">Home Control</h1>
+
+    <div class="alert alert-info">
+        <strong>Note:</strong> This is a simulation. To control real devices, you must configure the Google Home Graph
+        API in <code>GoogleHomeService.cs</code>.
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Living Room Light -->
+        <div class="control-card @(livingRoomLight ? "active" : "")">
+            <div class="icon">💡</div>
+            <h3>Living Room</h3>
+            <p>@(livingRoomLight ? "On" : "Off")</p>
+            <button class="btn-toggle" @onclick="ToggleLivingRoom">
+                Toggle
+            </button>
+        </div>
+
+        <!-- Kitchen Light -->
+        <div class="control-card @(kitchenLight ? "active" : "")">
+            <div class="icon">🍳</div>
+            <h3>Kitchen</h3>
+            <p>@(kitchenLight ? "On" : "Off")</p>
+            <button class="btn-toggle" @onclick="ToggleKitchen">
+                Toggle
+            </button>
+        </div>
+
+        <!-- Thermostat -->
+        <div class="control-card thermostat">
+            <div class="icon">🌡️</div>
+            <h3>Thermostat</h3>
+            <div class="temp-display">@temperature °C</div>
+            <input type="range" min="15" max="30" @bind="temperature" @bind:event="oninput" @onchange="UpdateTemp" />
+        </div>
+
+        <!-- Security System -->
+        <div class="control-card @(isArmed ? "danger" : "safe")">
+            <div class="icon">🛡️</div>
+            <h3>Security</h3>
+            <p>@(isArmed ? "Armed" : "Disarmed")</p>
+            <button class="btn-toggle" @onclick="() => isArmed = !isArmed">
+                @(isArmed ? "Disarm" : "Arm")
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool livingRoomLight = true;
+    private bool kitchenLight = false;
+    private int temperature = 21;
+    private bool isArmed = true;
+
+    private async Task ToggleLivingRoom()
+    {
+        livingRoomLight = !livingRoomLight;
+        await HomeService.ToggleDeviceAsync("living-room-light", livingRoomLight);
+    }
+
+    private async Task ToggleKitchen()
+    {
+        kitchenLight = !kitchenLight;
+        await HomeService.ToggleDeviceAsync("kitchen-light", kitchenLight);
+    }
+
+    private async Task UpdateTemp()
+    {
+        await HomeService.SetTemperatureAsync("thermostat", temperature);
+    }
+}

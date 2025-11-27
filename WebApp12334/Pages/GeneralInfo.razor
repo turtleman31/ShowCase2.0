@@ -1,0 +1,88 @@
+@page "/general-info"
+@using WebApp12334.Services
+@inject WeatherService WeatherService
+@inject TransitApiService TransitService
+
+<PageTitle>General Information</PageTitle>
+
+<div class="container fade-in">
+    <h1 class="page-title">General Information</h1>
+
+    <div class="dashboard-grid">
+        <!-- Weather Widget -->
+        <div class="card info-card weather-card">
+            <h2>Weather</h2>
+            <p class="location">Bunschoten-Spakenburg</p>
+            @if (weather == null)
+            {
+                <p>Loading weather...</p>
+            }
+            else
+            {
+                <div class="weather-display">
+                    <span class="temp">@weather.current.temperature_2m @weather.current_units.temperature_2m</span>
+                    <span class="wind">Wind: @weather.current.wind_speed_10m @weather.current_units.wind_speed_10m</span>
+                </div>
+            }
+        </div>
+
+        <!-- Transit Widget -->
+        <div class="card info-card transit-card">
+            <h2>Public Transit</h2>
+            <p>View real-time departures, delays, and platform info.</p>
+            <a href="transit" class="btn-primary-custom">Open Dashboard</a>
+        </div>
+
+        <!-- Calendar Widget -->
+        <div class="card info-card calendar-card">
+            <h2>iCloud Calendar</h2>
+            <div class="calendar-input">
+                <input type="text" placeholder="Paste ICS Link here" @bind="icsLink" />
+                <button class="btn-primary-custom small" @onclick="LoadCalendar">Load</button>
+            </div>
+            <div class="events-list">
+                @if (events.Count == 0)
+                {
+                    <p>No events loaded.</p>
+                }
+                else
+                {
+                    @foreach (var evt in events)
+                    {
+                        <div class="event-item">
+                            <span class="event-time">@evt.Time</span>
+                            <span class="event-title">@evt.Title</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+@code {
+    private WeatherResponse? weather;
+    private string icsLink = "";
+    private List<CalendarEvent> events = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Coordinates for Bunschoten-Spakenburg
+        weather = await WeatherService.GetWeatherAsync(52.25, 5.38);
+    }
+
+    private void LoadCalendar()
+    {
+        events.Clear();
+        events.Add(new CalendarEvent { Time = "Today 14:00", Title = "Meeting with Team" });
+        events.Add(new CalendarEvent { Time = "Tomorrow 09:00", Title = "Dentist Appointment" });
+    }
+
+    public class CalendarEvent
+    {
+        public string Time { get; set; } = "";
+        public string Title { get; set; } = "";
+    }
+}

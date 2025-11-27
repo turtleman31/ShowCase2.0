@@ -1,0 +1,74 @@
+@page "/turtle-pictures"
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+<PageTitle>Turtle Pictures</PageTitle>
+
+<div class="container fade-in">
+    <h1 class="page-title">Turtle Pictures</h1>
+    <p class="subtitle">Slow and steady wins the race.</p>
+
+    <div class="gallery-grid">
+        @foreach (var turtle in turtleImages)
+        {
+            <div class="gallery-item">
+                <img src="@turtle" alt="A majestic turtle" />
+            </div>
+        }
+    </div>
+
+    <div id="sentinel" style="height: 20px; width: 100%;"></div>
+</div>
+
+@code {
+    private List<string> turtleImages = new();
+    private DotNetObjectReference<TurtlePictures>? objRef;
+    
+    // Curated list of public domain/free turtle images
+    private readonly string[] sourceImages = new[]
+    {
+        "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1518467166778-b88f373ffec7?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1485981133625-f1a03c887f0a?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1548366086-7f1b76106622?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1541336032412-2048a618540e?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1535083783855-76462b99c841?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1457140072488-87e5ffde2d77?auto=format&fit=crop&w=600&q=80"
+    };
+
+    protected override void OnInitialized()
+    {
+        LoadMoreTurtles();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            objRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("infiniteScroll.initialize", objRef, "sentinel");
+        }
+    }
+
+    [JSInvokable]
+    public void LoadMoreTurtles()
+    {
+        // Simulate loading by adding random images from the source list
+        var random = new Random();
+        for (int i = 0; i < 4; i++)
+        {
+            turtleImages.Add(sourceImages[random.Next(sourceImages.Length)]);
+        }
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (objRef != null)
+        {
+            objRef.Dispose();
+        }
+        await JSRuntime.InvokeVoidAsync("infiniteScroll.dispose");
+    }
+}
