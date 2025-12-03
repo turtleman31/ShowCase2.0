@@ -1,0 +1,163 @@
+@page "/transit/buses"
+@using WebApp12334.Services
+
+<PageTitle>Bus Dashboard</PageTitle>
+
+<div class="container fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title mb-0">Bus Dashboard</h1>
+        <div class="time-controls">
+            <button class="btn btn-outline-light me-2" @onclick="() => ChangeTime(-15)">-15m</button>
+            <button class="btn btn-primary me-2" @onclick="ResetTime">Now</button>
+            <button class="btn btn-outline-light" @onclick="() => ChangeTime(15)">+15m</button>
+        </div>
+    </div>
+
+    <div class="text-center mb-4">
+        <span class="badge bg-secondary fs-6">Showing departures for: @currentViewTime.ToString("HH:mm")</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show mx-auto" style="max-width: 95vw;" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Error:</strong>
+            <pre class="mt-2 mb-0" style="white-space: pre-wrap; font-size: 0.85rem;">@errorMessage</pre>
+            <button type="button" class="btn-close" @onclick="() => errorMessage = null" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="dashboard-grid">
+        <div class="card info-card transit-card wide mx-auto" style="max-width: 95vw;">
+            <div class="card-body">
+                
+                <!-- OUTBOUND SECTION -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="direction-title mb-0">Outbound <small>(Bunschoten &rarr; Amersfoort)</small></h3>
+                    <div>
+                        <button class="btn btn-sm btn-outline-light me-1" @onclick='() => ChangeTime(-30)'>&laquo; Prev</button>
+                        <button class="btn btn-sm btn-outline-light" @onclick='() => ChangeTime(30)'>Next &raquo;</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Buses Column -->
+                    <div class="col-12">
+                        <h4 class="text-muted mb-3"><i class="bi bi-bus-front"></i> Buses (To Amersfoort)</h4>
+                        <div class="table-responsive">
+                            <table class="table table-borderless transit-table small-text">
+                                <thead>
+                                    <tr>
+                                        <th>Dep</th>
+                                        <th>Arr</th>
+                                        <th>Line</th>
+                                        <th>Delay</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var bus in outboundBuses.Take(10))
+                                    {
+                                        <tr>
+                                            <td class="time">@bus.Time</td>
+                                            <td class="time text-muted">@bus.ArrivalTime</td>
+                                            <td><span class="badge bg-info text-dark">@bus.Line</span></td>
+                                            <td>
+                                                @if (bus.DelayMinutes > 0)
+                                                {
+                                                    <span class="text-danger fw-bold">+@bus.DelayMinutes m</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="status @(bus.IsDelayed ? "delayed" : "on-time")">@bus.Status</span>
+                                                @if (bus.HasDisruption)
+                                                {
+                                                    <i class="bi bi-exclamation-triangle-fill text-warning ms-1" title="@bus.DisruptionMessage"></i>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                    @if (!outboundBuses.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">No buses found.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- RETURN SECTION -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="direction-title mb-0">Return <small>(Amersfoort &rarr; Bunschoten)</small></h3>
+                    <div>
+                        <button class="btn btn-sm btn-outline-light me-1" @onclick='() => ChangeTime(-30)'>&laquo; Prev</button>
+                        <button class="btn btn-sm btn-outline-light" @onclick='() => ChangeTime(30)'>Next &raquo;</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Buses Column -->
+                    <div class="col-12">
+                        <h4 class="text-muted mb-3"><i class="bi bi-bus-front"></i> Buses (To Bunschoten)</h4>
+                        <div class="table-responsive">
+                            <table class="table table-borderless transit-table small-text">
+                                <thead>
+                                    <tr>
+                                        <th>Dep</th>
+                                        <th>Arr</th>
+                                        <th>Line</th>
+                                        <th>Delay</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var bus in returnBuses.Take(10))
+                                    {
+                                        <tr>
+                                            <td class="time">@bus.Time</td>
+                                            <td class="time text-muted">@bus.ArrivalTime</td>
+                                            <td><span class="badge bg-info text-dark">@bus.Line</span></td>
+                                            <td>
+                                                @if (bus.DelayMinutes > 0)
+                                                {
+                                                    <span class="text-danger fw-bold">+@bus.DelayMinutes m</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="status @(bus.IsDelayed ? "delayed" : "on-time")">@bus.Status</span>
+                                                @if (bus.HasDisruption)
+                                                {
+                                                    <i class="bi bi-exclamation-triangle-fill text-warning ms-1" title="@bus.DisruptionMessage"></i>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                    @if (!returnBuses.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">No buses found.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

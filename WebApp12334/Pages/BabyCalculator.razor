@@ -340,14 +340,7 @@
         if (firstRender)
         {
             objRef = DotNetObjectReference.Create(this);
-            await JSRuntime.InvokeVoidAsync("eval", @"
-                window.babyCalculatorDotNetHelper = arguments[0];
-                document.addEventListener('keydown', (e) => {
-                    if (window.babyCalculatorDotNetHelper) {
-                        window.babyCalculatorDotNetHelper.invokeMethodAsync('HandleKeyDown', e.key);
-                    }
-                });
-            ", objRef);
+            await JSRuntime.InvokeVoidAsync("initializeBabyCalculator", objRef);
         }
     }
 
@@ -387,6 +380,6 @@
     {
         objRef?.Dispose();
         // Cleanup JS reference
-        JSRuntime.InvokeVoidAsync("eval", "window.babyCalculatorDotNetHelper = null;");
+        JSRuntime.InvokeVoidAsync("cleanupBabyCalculator");
     }
 }

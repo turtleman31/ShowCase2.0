@@ -1,0 +1,32 @@
+﻿{
+  "50720080": {
+    "Passes": {
+      "1": {
+        "LinePublicNumber": "76",
+        "DestinationName50": "Amersfoort",
+        "TargetDepartureTime": "2025-11-28T16:30:00",
+        "ExpectedDepartureTime": "2025-11-28T16:35:00",
+        "SideCode": "A"
+      },
+      "2": {
+        "LinePublicNumber": "276",
+        "DestinationName50": "Amersfoort",
+        "TargetDepartureTime": "2025-11-28T17:00:00",
+        "ExpectedDepartureTime": "2025-11-28T17:00:00",
+        "SideCode": "B"
+      }
+    }
+  },
+  "50425010": {
+    "Passes": {
+      "1": {
+        "LinePublicNumber": "76",
+        "DestinationName50": "Bunschoten",
+        "TargetDepartureTime": "2025-11-28T19:30:00",
+        "ExpectedDepartureTime": "2025-11-28T19:32:00",
+        "SideCode": "A"
+      }
+    }
+  }
+}
+

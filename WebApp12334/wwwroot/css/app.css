@@ -377,9 +377,93 @@ code {
     transform: scale(1.02);
 }
 
+
 .gallery-item img {
     width: 100%;
     height: 300px;
     object-fit: cover;
     display: block;
+}
+
+/* --- Dark Mode Overrides for Bootstrap Utilities --- */
+.text-muted {
+    color: #a0a0a0 !important;
+}
+
+.badge.bg-dark {
+    background-color: #333 !important;
+    color: #e0e0e0;
+    border: 1px solid #444;
+}
+
+.badge.bg-danger {
+    background-color: rgba(220, 53, 69, 0.2) !important;
+    color: #ff6b6b !important;
+    border: 1px solid #ff6b6b;
+}
+
+.btn-outline-secondary {
+    color: #a0a0a0;
+    border-color: #444;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #333;
+    color: #fff;
+    border-color: #666;
+}
+
+.btn-check:checked+.btn-outline-secondary,
+.btn-check:active+.btn-outline-secondary,
+.btn-outline-secondary:active,
+.btn-outline-secondary.active,
+.btn-outline-secondary.dropdown-toggle.show {
+    background-color: #bb86fc;
+    color: #000;
+    border-color: #bb86fc;
+}
+
+/* --- Blazor Error UI --- */
+#blazor-error-ui {
+    background: #1e1e1e;
+    bottom: 0;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+    display: none;
+    left: 0;
+    padding: 1rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+    border-top: 2px solid #bb86fc;
+    animation: slideUp 0.3s ease-out;
+}
+
+#blazor-error-ui .error-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#blazor-error-ui .dismiss:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
 }

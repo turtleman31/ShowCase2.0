@@ -1,0 +1,34 @@
+﻿{
+  "trips": [
+    {
+      "status": "ON_TIME",
+      "legs": [
+        {
+          "origin": {
+            "name": "Amersfoort Centraal",
+            "plannedDateTime": "2025-11-28T18:00:00",
+            "actualDateTime": "2025-11-28T18:01:00",
+            "plannedTrack": "1",
+            "actualTrack": "1"
+          },
+          "destination": {
+            "name": "Zwolle",
+            "plannedDateTime": "2025-11-28T19:00:00",
+            "actualDateTime": "2025-11-28T19:02:00",
+            "plannedTrack": "5",
+            "actualTrack": "5"
+          },
+          "product": {
+            "categoryCode": "IC",
+            "longCategoryName": "Intercity"
+          },
+          "stops": [
+            { "name": "Amersfoort" },
+            { "name": "Zwolle" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

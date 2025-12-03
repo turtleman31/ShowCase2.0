@@ -42,7 +42,7 @@
         if (firstRender)
         {
             objRef = DotNetObjectReference.Create(this);
-            await JSRuntime.InvokeVoidAsync("infiniteScroll.initialize", objRef, "sentinel");
+            await JSRuntime.InvokeVoidAsync("infiniteScroll.initialize", objRef, "sentinel", "LoadMoreCats");
         }
     }
 
